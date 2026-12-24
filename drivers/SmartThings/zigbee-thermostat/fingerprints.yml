@@ -25,7 +25,7 @@ zigbeeManufacturer:
     model: eTRV0101
     deviceProfileName: thermostat-popp-danfoss
   - id: "Danfoss/eTRV0103"
-    deviceLabel: Danfoss Thermostat
+    deviceLabel: Danfoss Ally
     manufacturer: Danfoss
     model: eTRV0103
     deviceProfileName: thermostat-popp-danfoss

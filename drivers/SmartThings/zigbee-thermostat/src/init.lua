@@ -300,4 +300,5 @@ local zigbee_thermostat_driver = {
 
 defaults.register_for_default_handlers(zigbee_thermostat_driver, zigbee_thermostat_driver.supported_capabilities)
 local thermostat = ZigbeeDriver("zigbee-thermostat", zigbee_thermostat_driver)
+thermostat.health_check = false
 thermostat:run()

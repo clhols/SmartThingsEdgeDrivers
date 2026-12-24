@@ -21,7 +21,22 @@ local mock_device_danfoss = test.mock_device.build_test_zigbee_device(
 )
 
 zigbee_test_utils.prepare_zigbee_env_info()
+local function expect_configure_reporting()
+  test.socket.zigbee:__expect_send({ mock_device_danfoss.id,
+    zigbee_test_utils.build_bind_request(mock_device_danfoss, zigbee_test_utils.mock_hub_eui, PowerConfiguration.ID) })
+  test.socket.zigbee:__expect_send({ mock_device_danfoss.id,
+    PowerConfiguration.attributes.BatteryVoltage:configure_reporting(mock_device_danfoss, 30, 21600, 1) })
+  test.socket.zigbee:__expect_send({ mock_device_danfoss.id,
+    zigbee_test_utils.build_bind_request(mock_device_danfoss, zigbee_test_utils.mock_hub_eui, Thermostat.ID) })
+  test.socket.zigbee:__expect_send({ mock_device_danfoss.id,
+    Thermostat.attributes.LocalTemperature:configure_reporting(mock_device_danfoss, 30, 3600, 10) })
+  test.socket.zigbee:__expect_send({ mock_device_danfoss.id,
+    Thermostat.attributes.OccupiedHeatingSetpoint:configure_reporting(mock_device_danfoss, 1, 3600, 50) })
+end
+
 local function test_init()
+  -- init re-sends the reporting configuration so already-paired devices pick it up
+  expect_configure_reporting()
   test.mock_device.add_test_device(mock_device_danfoss)
   zigbee_test_utils.init_noop_health_check_timer()
 end
@@ -104,6 +119,15 @@ test.register_message_test(
       message = mock_device_danfoss:generate_test_message("main", capabilities.battery.battery(28))
     }
   }
+)
+
+test.register_coroutine_test(
+  "doConfigure should bind clusters and configure reporting Danfoss",
+  function()
+    test.socket.device_lifecycle:__queue_receive({ mock_device_danfoss.id, "doConfigure" })
+    expect_configure_reporting()
+    mock_device_danfoss:expect_metadata_update({ provisioning_state = "PROVISIONED" })
+  end
 )
 
 test.run_registered_tests()

@@ -1,4 +1,4 @@
-name: 'Zigbee Thermostat'
+name: 'Zigbee Thermostat (Danfoss 2.01)'
 defaultProfile: 'thermostat-battery-powerSource'
 packageKey: 'zigbee-thermostat'
 permissions:
